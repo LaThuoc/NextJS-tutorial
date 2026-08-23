@@ -1,12 +1,18 @@
 import {useState} from 'react'
 import { ProductVariant } from '@/src/types'
-
+// import { useCart } from '@/src/context/CartContext'; => context API
+import { useCartStore } from '@/src/stores/useCartStore';
 interface UseProductProps {
     productId: number;
     productTitle: string;
+    productPrice?: number
 }
 
-export function useProductInteractive({productId, productTitle}: UseProductProps){
+export function useProductInteractive({productId, productTitle, productPrice = 120}: UseProductProps){
+    // const { addToCart} = useCart() => CONTEXT API
+
+    const addToCart = useCartStore((state) => state.addToCart)
+
     const colors = ['Đen', 'Trắng', 'Đỏ']
     const allSizes = [39, 40, 41,42,43];
 
@@ -53,16 +59,16 @@ export function useProductInteractive({productId, productTitle}: UseProductProps
         decrementQuantity: () => setQuantity((prev) => Math.max(1, prev - 1)),
         handleAddToCart: () => {
             if(!selectColor || !selectSize || !currentVariant) return {success: false}
-            return {
-                success: true,
-                data: {
-                    sku: currentVariant.sku,
-                    name: productTitle, 
-                    color: setSelectColor,
-                    size: selectSize,
-                    quantity
-                }
-            }
+            addToCart({
+                sku: currentVariant.sku,
+                name: productTitle,
+                color: selectColor,
+                size: selectSize,
+                price: productPrice,
+                quantity,
+                stock: currentVariant.stock,
+             });
+            return {success: true} 
         }
     }
 }   

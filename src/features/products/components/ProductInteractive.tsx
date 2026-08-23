@@ -1,6 +1,7 @@
 "use client"
 import { useProductInteractive } from "../hooks/useProductInteractive"
-
+import Modal from "@/src/components/Modal";
+import { useState } from "react";
 interface InteraciveProps {
     productId: number;
     productTitle: string
@@ -23,14 +24,57 @@ function ProductInteractive({productId, productTitle}: InteraciveProps) {
         handleAddToCart,
     } = useProductInteractive({productId, productTitle})
 
-    const onSubmit = () => {
-        const result = handleAddToCart()
-        if(!result.success){
-            alert('Vui lòng chọn đầy đủ màu sắc và kích cỡ')
-            return;
-        }
-        alert(`Đã đóng gói payload gửi lên API giỏ hàng:\n${JSON.stringify(result.data, null, 2)}`)
+    const [modalConfig, setModalConfig] = useState<{
+      isOpen: boolean;
+      title: string;
+      message: string;
+      type:"success" | 'warning',
+    }>({
+      isOpen: false,
+      title: "",
+      message: "",
+      type: 'success'
+    })
+    const onAddToCartClick = () => {
+      if(!selectColor){
+        setModalConfig({
+          isOpen: true,
+          title: "Chưa chọn màu sắc",
+          message: "Vui lòng chọn màu sắc sản phẩm trước khi thêm vào giỏ hàng",
+          type: 'warning',
+        })
+        return
+      }
+      if(!selectSize){
+        setModalConfig({
+          isOpen: true,
+          title: 'Chưa chọn size',
+          message: "Vui lòng chọn kích thước giày phù hợp",
+          type: 'warning',
+        })
+        return
+      }
+
+      const res = handleAddToCart();
+      if(res.success){
+        setModalConfig({
+          isOpen: true,
+          title: 'Thành Công',
+          message: `Đã thêm ${quantity} x ${productTitle} (${selectColor}, Size ${selectSize}) vào giỏ hàng.`,
+          type: 'success'
+        })
+      }
     }
+    
+
+    // const onSubmit = () => {
+    //     const result = handleAddToCart()
+    //     if(!result.success){
+    //         alert('Vui lòng chọn đầy đủ màu sắc và kích cỡ')
+    //         return;
+    //     }
+    //     alert("Đã đóng gói payload gửi lên API giỏ hàng")
+    // }
   return (
     <div style={{padding: '20px', border: '1px solid #eee', borderRadius: '8px', marginTop: '20px', backgroundColor: '#fafafa'}}>
         <div style={{marginBottom: '20px'}}>
@@ -121,12 +165,11 @@ function ProductInteractive({productId, productTitle}: InteraciveProps) {
 
       {/* 🛒 NÚT MUA */}
       <button 
-        onClick={onSubmit} 
-        disabled={!selectSize}
+        onClick={onAddToCartClick} 
         style={{ 
           width: '100%', 
           padding: '12px', 
-          background: !selectSize ? '#ccc' : '#28a745', 
+          background: '#28a745', 
           color: '#fff', 
           border: 'none', 
           borderRadius: '8px', 
@@ -138,6 +181,13 @@ function ProductInteractive({productId, productTitle}: InteraciveProps) {
       >
         🛒 Thêm Vào Giỏ Hàng
       </button>
+      <Modal 
+        isOpen= {modalConfig.isOpen}
+        title = {modalConfig.title}
+        message={modalConfig.message}
+        type= {modalConfig.type}
+        onClose = {() => setModalConfig((prev) => ({...prev, isOpen: false}))}
+      />
 
         
       
