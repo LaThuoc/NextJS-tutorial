@@ -1,6 +1,7 @@
 export interface DummyProduct {
     id: number;
     title: string;
+    category: string;
     description: string;
     price: number;
     images: string[];
@@ -12,4 +13,10 @@ export interface ProductVariant {
     color: string;
     size: number;
     stock: number;
+}
+export interface ProductResponse {
+    products: DummyProduct[];
+    total: number;
+    limit: number;
+    skip: number;
 }

@@ -49,13 +49,51 @@ export function CartProvider({children}: {children: React.ReactNode}){
         setCart((prevCart) => {
             const isExisting = prevCart.findIndex((item) => item.sku === newItem.sku)
             if(isExisting > -1){
-                const updatedCart = [...prevCart]
-                const currentQty = updatedCart[isExisting].quantity
-                const maxStock = updatedCart[isExisting].stock
-
-                updatedCart[isExisting].quantity = Math.min(currentQty + newItem.quantity, maxStock)
+                return prevCart.map((item, index) => {
+                    if(index === isExisting){
+                        const newQty = Math.min(item.quantity + newItem.quantity, item.stock)
+                        return {...item, quantity: newQty}
+                    }
+                    return item
+                })
             }
+            return [...prevCart, newItem]
         })
     }
+    const removeFromCart = (sku: string) => {
+        setCart((prevCart) => prevCart.filter((item) => item.sku !== sku))
+    }
+    const updateQuantity = (sku: string, quantity: number) => {
+        const newQuantity = Math.max(1, quantity)
+        setCart((prevCart) =>
+            prevCart.map((item) => item.sku === sku ? {...item, quantity: Math.min(newQuantity, item.stock)}: item)
+        
+        )
+    }
+
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0)
+    const totalPrice = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
+    return (
+    <CartContext.Provider
+      value={{
+        cart,
+        addToCart,
+        removeFromCart,
+        updateQuantity,
+        totalItems,
+        totalPrice,
+        isLoaded,
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
 }
 
+export const useCart = () => {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error("useCart phải được sử dụng bên trong <CartProvider>");
+  }
+  return context;
+};
